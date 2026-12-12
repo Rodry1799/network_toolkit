@@ -1,181 +1,171 @@
-# Network Toolkit 2 — أدوات شبكة لأندرويد وويندوز
+# Network Toolkit
 
-تطبيق Flutter واحد بواجهة عربية كاملة (RTL، Material 3، وضع ليلي/نهاري) يعمل على **أندرويد** و**ويندوز** من نفس الشيفرة. كل الأدوات تعمل على الجهاز نفسه، بلا سيرفر خاص بنا ولا بيانات وهمية.
+A Flutter network toolbox for Android and Windows: ten diagnostic tools that run entirely on the device, with no backend, no accounts and no telemetry.
 
-## الأدوات
+Arabic-first UI (full RTL, Material 3, light/dark/system theme), one codebase, and a layout that adapts from a phone grid to a desktop side rail.
 
-| الأداة | ما تفعله | أندرويد | ويندوز |
-| --- | --- | --- | --- |
-| حاسبة الشبكات | CIDR: الشبكة، البث، القناع، القناع المعاكس، أول/آخر مضيف، عدد المضيفين، الفئة، خاص/عام | ✅ | ✅ |
-| Ping | ping النظام، نتيجة لكل حزمة (زمن + TTL) وخلاصة (مرسل، مستلم، فقدان، أدنى/متوسط/أعلى) | ✅ | ✅ |
-| Traceroute | `traceroute` أو `tracert` أو ping مع TTL متزايد، مع ذكر الطريقة | ✅ | ✅ |
-| فحص المنافذ | /24 محلية، 11 منفذاً شائعاً، TCP، نتائج فورية، إيقاف | ✅ | ✅ |
-| معلومات الواي فاي | SSID، BSSID، IP، IPv6، البوابة، القناع، البث، قوة الإشارة، التردد، السرعة | ✅ | ✅ (حسب ما يوفّره النظام) |
-| DNS | سجلات A و AAAA عبر محلّل النظام | ✅ | ✅ |
-| حاسبة IPv6 | الصيغة الكاملة والمضغوطة، الشبكة، أول/آخر عنوان، النوع، معنى القناع | ✅ | ✅ |
-| تقسيم الشبكة | شبكات فرعية متساوية بعدد الشبكات أو بعدد المضيفين، مع المدى والبث لكل شبكة | ✅ | ✅ |
-| قياس السرعة | سرعة تنزيل فعلية بوحدة Mbit/s من `speed.cloudflare.com`، مع إلغاء | ✅ | ✅ |
-| الأجهزة المتصلة (ARP) | جدول ARP بعد فحص ping اختياري | ⛔ رسالة واضحة | ✅ |
+## Downloads
 
-الميزات المشتركة: **زر نسخ في كل بطاقة نتيجة** مع تأكيد، **سجل لآخر 20 عملية** (الأداة، المدخل، ملخص النتيجة، الوقت) مع فتح المدخل من جديد وزر حذف، ثيم فاتح/غامق/تلقائي، وتخطيط يتكيّف: قائمة جانبية عريضة على ويندوز والشاشات الكبيرة، وشبكة أدوات على الهاتف.
+Prebuilt binaries live on the [Releases page](../../releases/latest):
 
-اسم الحزمة: `com.mohamedbazza.networktoolkit` — اسم التطبيق: **Network Toolkit**.
+- **Android:** the release APK. Install it after allowing installs from unknown sources for your file manager or browser.  
+- **Windows:** a zip of the whole `Release` folder. Unzip it anywhere and run `networktoolkit.exe` from inside that folder.
 
-## المتطلبات
+These links point at the latest release, so they start working as soon as the first release is published. Until then the Releases page is empty, and the [Build and run](#build-and-run) section below covers building it yourself.
 
-- Flutter **3.50.3** (Dart 3.14.3) أو أحدث. المشروع يستعمل حزمة `material_ui` الرسمية بديل `package:flutter/material.dart`، وهي تتطلّب Flutter 3.47+.
-- **أندرويد:** JDK 17+ و Android SDK.
-- **ويندوز:** ويندوز 10/11 64-بت، Visual Studio 2022 مع حِمل «تطوير سطح المكتب بـ C++» (Desktop development with C++)، و«Desktop development with C++» كافٍ لتوفير MSVC و CMake. راجع `flutter doctor` للتأكد.
+## Screenshots
 
-```bash
-flutter --version
-flutter doctor
-```
+|  |  |
+| :---: | :---: |
+| <img src="docs/screenshots/01-home.png" width="260" alt="Home screen with the tool grid"> | <img src="docs/screenshots/02-subnet-calculator.png" width="260" alt="IPv4 subnet calculator"> |
+| **Home** — tool grid, Arabic RTL, dark theme | **IPv4 subnet calculator** — mask, wildcard, network, broadcast, usable range |
+| <img src="docs/screenshots/03-ping.png" width="260" alt="Ping screen with per-packet results"> | <img src="docs/screenshots/04-port-scan.png" width="260" alt="Port scan setup screen"> |
+| **Ping** — per-packet time and TTL, plus a summary | **Port scan** — TCP scan of the local /24 with a stop button |
+| <img src="docs/screenshots/05-wifi-info.png" width="260" alt="Wi-Fi information screen"> | <img src="docs/screenshots/06-dns.png" width="260" alt="DNS lookup with A and AAAA records"> |
+| **Wi-Fi info** — SSID, BSSID, IP, gateway, signal | **DNS** — A and AAAA records via the system resolver |
+| <img src="docs/screenshots/07-windows-subnet-calculator.png" width="520" alt="Network Toolkit on Windows: side rail with the tool list beside the subnet calculator"> |  |
+| **Windows build** — side rail with the tool list beside the content, subnet calculator with its result, and the copy button in the result header |  |
 
-## بناء أندرويد
+## Features
 
-```bash
+| Tool | What it does | Android | Windows |
+| :---- | :---- | :---: | :---: |
+| Subnet calculator | CIDR input → network, broadcast, mask, wildcard, binary mask, first/last usable host, host count, class, private/public scope, Arabic validation errors | ✅ | ✅ |
+| Ping | Runs the system `ping`, shows every reply (time, TTL) and a summary (sent, received, loss %, min/avg/max) | ✅ | ✅ |
+| Traceroute | `traceroute`, `tracert` or TTL-stepped ping, and the screen names the method that ran | ✅ | ✅ |
+| Port scan | TCP connect scan of the local /24 on 11 common ports, open ports appear live, progress, stop button | ✅ | ✅ |
+| Wi-Fi info | SSID, BSSID, IPv4/IPv6, gateway, mask, broadcast, RSSI, frequency, link speed, standard | ✅ | ✅ |
+| DNS lookup | A and AAAA records through the platform resolver, separate errors per record family | ✅ | ✅ |
+| IPv6 calculator | Expanded and compressed forms, network, first/last address, address type, what the prefix means | ✅ | ✅ |
+| Subnet splitting | Split a network into N equal subnets or by hosts per subnet, with range, broadcast and usable hosts per block | ✅ | ✅ |
+| Speed test | Download throughput in Mbit/s from `speed.cloudflare.com`, with cancel | ✅ | ✅ |
+| ARP / connected devices | Optional ping sweep, then the ARP table of the local subnet | ❌ explained in-app | ✅ |
+
+**ARP is Windows-only on purpose.** Android has blocked access to the ARP table for apps since Android 10, so the Android screen says so and points to the port scan instead of showing a broken tool.
+
+Also shared by every screen:
+
+- **Copy on every result block** with a confirmation message.  
+- **Local history** of the last 20 operations (tool, input, short result, timestamp) in `shared_preferences`, with a history screen, tap-to-reopen the input, and a clear-all action.  
+- **Adaptive layout** and **light / dark / system theme**.
+
+## How it works
+
+One Flutter codebase and one set of widgets (`lib/src/widgets.dart`, `lib/src/tool_catalog.dart`) drive both platforms. The shell (`lib/src/shell.dart`) chooses the layout from the platform and the available width: a side rail at 720 px and wider on Windows (900 px elsewhere), rail labels expanding at 1150 px, content capped at 980 px, and the phone grid below that. Tool behaviour follows the platform too: `ping -c/-W` versus `ping -n/-w`, `traceroute` versus `tracert`, `arp -a` on Windows and `/system/bin/ping` on Android. Port scanning is TCP connect with a short timeout rather than raw sockets or ICMP, so it needs no root and reports exactly what answered. All output parsers and the IPv4/IPv6 arithmetic are plain Dart with unit tests.
+
+## Tech stack
+
+| Layer | Choice |
+| :---- | :---- |
+| Framework | Flutter 3.50.3 / Dart 3.14 |
+| UI | `material_ui` (the official Material package that replaces `package:flutter/material.dart`, Flutter 3.47+) |
+| Device info | `network_info_plus`, plus a small `MethodChannel` for Wi-Fi RSSI, frequency and link speed |
+| Permissions | `permission_handler` 12.x (location for SSID/BSSID) |
+| Storage | `shared_preferences` (history only) |
+
+No analytics, no ads, no remote config. The only network traffic is what a tool run produces: ping/traceroute packets, TCP connects to your own subnet, DNS queries, and the speed-test download.
+
+## Build and run
+
+### Prerequisites
+
+- Flutter 3.50.3 or newer (`flutter --version`, `flutter doctor`)  
+- Android: JDK 17+ and the Android SDK  
+- Windows: Windows 10/11 64-bit and Visual Studio 2022 with the **Desktop development with C++** workload
+
+### Android
+
+```sh
 flutter pub get
 flutter build apk --release
-# الملف: build/app/outputs/flutter-apk/app-release.apk
 adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
-## بناء ويندوز
+The APK lands in `build/app/outputs/flutter-apk/app-release.apk`. Release builds are signed with the debug key by default so `flutter build apk --release` works out of the box; use your own keystore before distributing it.
 
-```bash
-flutter config --enable-windows-desktop   # مرة واحدة
+### Windows
+
+```sh
+flutter config --enable-windows-desktop   # once per machine
 flutter pub get
 flutter build windows --release
 ```
 
-النتيجة في:
+Output: `build\windows\x64\runner\Release\`. Run `networktoolkit.exe` from there. To move the app to another machine, copy the **whole Release folder** (`networktoolkit.exe`, `flutter_windows.dll`, `data\`), not just the executable.
 
-```
-build\windows\x64\runner\Release\
-```
+### Dependency pins worth knowing
 
-شغّل `networktoolkit.exe` من ذلك المجلد. لنقل التطبيق إلى جهاز آخر انسخ **المجلد كاملاً** (`networktoolkit.exe` + `flutter_windows.dll` + مجلد `data`)، وليس الملف التنفيذي وحده.
+- `permission_handler` is pinned to **12.x**. Version 13.x requires `compileSdk 37`, while Flutter's default is 36, which fails the AAR metadata check.  
+- `android.newDsl=false` in `android/gradle.properties` is required by `network_info_plus`; do not remove it.  
+- The project uses `material_ui`, so Flutter **3.47+** is required.
 
-للتشغيل أثناء التطوير: `flutter run -d windows`.
+## Releasing
 
-### توقيع أندرويد للاستعمال الشخصي
+1. Bump the version in `pubspec.yaml` (`version: 1.0.0+1` today) and run `flutter pub get`.  
+2. `flutter build apk --release` → `build/app/outputs/flutter-apk/app-release.apk`.  
+3. `flutter build windows --release` → `build\windows\x64\runner\Release\`.  
+4. Zip the **whole** `Release` folder (`networktoolkit.exe`, `flutter_windows.dll`, `data\`). Zipping the exe alone produces a package that will not start.  
+5. Create a GitHub release, tag it (for example `v1.0.0`), and attach the APK and the Windows zip.  
+6. Nothing else to edit: the Downloads links above use `../../releases/latest`, so they resolve to the newest release once it exists.
 
-المشروع يوقّع نسخة release بمفتاح debug حتى يعمل `flutter build apk --release` مباشرة. لمفتاح خاص:
+## Permissions (Android)
 
-```bash
-keytool -genkey -v -keystore ~/network-toolkit.jks -keyalg RSA -keysize 2048 -validity 10000 -alias networktoolkit
-```
+| Permission | Why |
+| :---- | :---- |
+| `INTERNET` | ping, traceroute, port scan, DNS, speed test |
+| `ACCESS_NETWORK_STATE` | network state |
+| `ACCESS_WIFI_STATE` | SSID, BSSID, Wi-Fi address |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Android 8.1+ requires location permission to reveal the SSID and BSSID; the app does not collect or send location |
 
-ثم أنشئ `android/key.properties`:
+## Known limits
 
-```properties
-storePassword=كلمة_السر
-keyPassword=كلمة_السر
-keyAlias=networktoolkit
-storeFile=/home/اسم_المستخدم/network-toolkit.jks
-```
+- **ARP on Android:** blocked for apps since Android 10; the screen explains this instead of failing.  
+- **ICMP:** some Android devices refuse ICMP for user apps; the error is shown and the port scan is suggested.  
+- **traceroute:** missing on many Android builds; the app falls back to ping with an increasing TTL.  
+- **SSID / BSSID:** need location permission and the location service switched on.  
+- **Signal strength:** read from `WifiManager`; shown as unavailable when the device does not report it.  
+- **Port scan:** TCP only, one /24, 11 ports. Scan only networks you own.  
+- **Speed test:** download only, 25 MB per run, from Cloudflare's public endpoint. There is no upload test because that would need an endpoint that accepts uploads on the user's behalf.  
+- **DNS:** uses the system resolver, so results may be cached.  
+- **Subnetting:** IPv4 only, and splits produce equal-size blocks; per-VLAN variable sizing (VLSM) is not automated.
 
-وعدّل `android/app/build.gradle.kts`:
+## What was verified
 
-```kotlin
-import java.util.Properties
-import java.io.FileInputStream
+| Check | Result |
+| :---- | :---- |
+| `flutter analyze` | No issues found |
+| `flutter test` | 10 tests pass: IPv4 /24 and input errors, IPv6 (compressed/expanded, address types, IPv4-mapped, bad input), subnet splitting by count and by host count plus its errors, phone layout, wide rail layout at 1400×900 |
+| `./gradlew :app:compileDebugKotlin` | BUILD SUCCESSFUL — Kotlin, all Android plugins, manifest merge, resources and AAR metadata checks |
+| Android on a physical phone | Built and run by the author; the screenshots above come from that build |
+| Windows build and run | Built and run by the user on Windows; confirmed working |
+| Full APK packaging in CI | Not run; there is no CI configuration in this repository |
 
-val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-}
-
-android {
-    signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = file(keystoreProperties["storeFile"] as String)
-            storePassword = keystoreProperties["storePassword"] as String
-        }
-    }
-    buildTypes {
-        release { signingConfig = signingConfigs.getByName("release") }
-    }
-}
-```
-
-## الصلاحيات (أندرويد)
-
-| الصلاحية | السبب |
-| --- | --- |
-| `INTERNET` | ping، traceroute، فحص المنافذ، DNS، قياس السرعة. |
-| `ACCESS_NETWORK_STATE` | حالة الشبكة. |
-| `ACCESS_WIFI_STATE` | SSID، BSSID، عنوان الواي فاي. |
-| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | أندرويد 8.1+ يطلبها لعرض اسم الشبكة وعنوان الراوتر. لا نجمع موقعك ولا نرسله. |
-
-ويندوز لا يحتاج صلاحيات مثبّتة، لكن جدار الحماية قد يسأل عند أول ping/فحص منافذ.
-
-## الحدود المعروفة
-
-1. **ARP على أندرويد:** ممنوع على التطبيقات منذ أندرويد 10، لذلك تظهر رسالة توضيحية بدل شاشة معطّلة. على ويندوز يعمل عبر `arp -a`.
-2. **ping (ICMP):** بعض أجهزة أندرويد تمنع ICMP للتطبيقات؛ يُعرض الخطأ وتُقترح البدائل. ويندوز يعمل عادةً بلا مشاكل.
-3. **traceroute:** غير موجود في كل أنظمة أندرويد؛ البديل ping مع TTL متزايد. على ويندوز نستعمل `tracert`.
-4. **SSID/BSSID:** يحتاج صلاحية الموقع وخدمة الموقع مفعّلة. على ويندوز يعتمد على ما يسمح به النظام.
-5. **قوة الإشارة:** من `WifiManager` على أندرويد؛ تُعرض «غير متاح» إذا لم يرجعها الجهاز.
-6. **فحص المنافذ:** TCP فقط، شبكة /24 واحدة، 11 منفذاً. افحص فقط الشبكات التي تملكها.
-7. **قياس السرعة:** تنزيل فقط، 25 ميغابايت لكل قياس، من خادم Cloudflare العام. لا يوجد قياس رفع لأنه يحتاج خادماً يستقبل البيانات بحساب، ولن نخترع نتيجة.
-8. **DNS:** عبر محلّل النظام، وقد تكون النتيجة محفوظة مؤقتاً.
-9. **حاسبة الشبكات:** IPv4 فقط. التقسيم يعطي شبكات متساوية الحجم؛ VLSM بأحجام مختلفة لكل شبكة يحتاج تخطيطاً يدوياً.
-
-## بنية المشروع
+## Repository layout
 
 ```
 lib/
-  main.dart                  نقطة البداية (MaterialApp + الثيم + العربية/RTL)
-  src/shell.dart             التخطيط المتكيّف: قائمة جانبية (ويندوز/عريض) أو شبكة (هاتف)
-  src/tool_catalog.dart      قائمة الأدوات المشتركة بين الشريط الجانبي والشبكة والسجل
-  src/platform.dart          كشف النظام
-  src/history.dart           السجل المحلي في shared_preferences (آخر 20)
-  src/proc.dart              تشغيل أوامر النظام وبثّ مخرجاتها
-  src/subnet.dart            حساب IPv4/CIDR
-  src/subnet_split.dart      تقسيم الشبكات
-  src/ipv6.dart              حاسبة IPv6
-  src/native.dart            قناة أندرويد (قوة الإشارة، إعدادات الموقع)
-  src/widgets.dart           بطاقات، أسطر قيمة، تنبيهات، أزرار نسخ
-  src/screens/               شاشة لكل أداة + السجل
-android/ windows/            منصّات البناء
+  main.dart                 app entry, theme, Arabic locale and RTL
+  src/shell.dart            adaptive shell: side rail (desktop/wide) or grid (phone)
+  src/tool_catalog.dart     single tool list shared by rail, grid and history
+  src/platform.dart         platform detection
+  src/history.dart          local history in shared_preferences
+  src/proc.dart             process runner that streams output lines
+  src/subnet.dart           IPv4 / CIDR arithmetic
+  src/subnet_split.dart     equal-size subnet splitting
+  src/ipv6.dart             IPv6 parsing, compression and address types
+  src/native.dart           Android MethodChannel (RSSI, location settings)
+  src/widgets.dart          cards, value rows, notices, copy buttons
+  src/screens/              one screen per tool, plus history
+android/  windows/          platform runners
+test/                       unit and widget tests
 ```
 
-## ما تم التحقّق منه فعلياً
+## العربية
 
-على Flutter 3.50.3 / Dart 3.14.3، JDK 21، Gradle 9.5، AGP 9.0، Android SDK 36:
+**Network Toolkit** تطبيق Flutter واحد يعمل على أندرويد وويندوز، فيه عشر أدوات شبكة تعمل كلها على الجهاز: حاسبة IPv4 وIPv6، تقسيم الشبكات، ping، traceroute، فحص المنافذ عبر TCP، معلومات الواي فاي، استعلام DNS، قياس سرعة التنزيل، وجدول ARP على ويندوز.
 
-- `flutter analyze` → **No issues found**.
-- `flutter test` → **10 اختبارات ناجحة**: حساب /24 و/31 و/32، أخطاء الإدخال، IPv6 (مضغوط/كامل، الأنواع، IPv4 مُضمَّن، أخطاء)، التقسيم بعدد الشبكات وحسب المضيفين وأخطاؤه، بناء الشاشة الرئيسية، والتخطيط العريض بالقائمة الجانبية.
-- `./gradlew :app:compileDebugKotlin` → **BUILD SUCCESSFUL**: كود Kotlin، وكل إضافات أندرويد (`shared_preferences`, `network_info_plus`, `permission_handler`)، والمانيفست والموارد وفحص AAR metadata.
-- **لم يكتمل** تجميع APK كامل داخل بيئة الفحص (حدّ ذاكرة 1 غيغا يوقف Gradle في خطوة تجميع Dart)، و**لم يُترجم** مشروع ويندوز لأن بيئة الفحص لينكس بلا MSVC. المشروعان يحتاجان بناءً على جهازك؛ هذا أول بناء حقيقي لهما.
+الواجهة عربية بالكامل (RTL، Material 3، وضع ليلي ونهاري)، مع زر نسخ في كل نتيجة وسجل محلي لآخر 20 عملية، وتخطيط يتغيّر تلقائياً: قائمة جانبية على ويندوز والشاشات العريضة، وشبكة أدوات على الهاتف.
 
-### ملاحظات إصدارات
+البناء: `flutter pub get` ثم `flutter build apk --release` لأندرويد، و`flutter build windows --release` لويندوز بعد تفعيل سطح المكتب مرة واحدة.
 
-- `compileSdk` الافتراضي لـ Flutter (36)، ولهذا ثُبّتت `permission_handler` على 12.x. ترقيتها إلى 13.x تتطلّب `compileSdk = 37`.
-- `network_info_plus` يستعمل واجهة Gradle القديمة، ولهذا يبقى `android.newDsl=false` في `android/gradle.properties`.
-
----
-
-## Version française (résumé)
-
-**Network Toolkit 2** est une application Flutter unique (Android + Windows) en arabe, avec dix outils réseau qui fonctionnent en local : calculateur IPv4/CIDR, ping, traceroute, scan de ports TCP, informations Wi-Fi, DNS (A/AAAA), calculateur IPv6, découpage de sous-réseaux, test de débit descendant et table ARP (Windows uniquement, car Android bloque l'ARP depuis Android 10).
-
-Chaque bloc de résultat a un bouton de copie, et les 20 dernières opérations sont conservées localement (`shared_preferences`) avec un écran d'historique. L'interface s'adapte : rail latéral sur Windows et grands écrans, grille sur téléphone.
-
-Prérequis : Flutter 3.50.3+ (`material_ui` exige 3.47+), JDK 17+ et Android SDK pour Android ; Visual Studio 2022 avec la charge « Desktop development with C++ » pour Windows.
-
-```bash
-flutter pub get
-flutter build apk --release        # build/app/outputs/flutter-apk/app-release.apk
-flutter config --enable-windows-desktop
-flutter build windows --release    # build\windows\x64\runner\Release\
-```
-
-Limites : ARP indisponible sur Android (message explicite), ICMP parfois bloqué sur Android, `traceroute` absent sur certains appareils (repli TTL), SSID/BSSID soumis à l'autorisation de localisation, scan TCP limité à un /24 et 11 ports, test de débit en téléchargement uniquement (25 Mo par essai, via Cloudflare), DNS mis en cache possible, calculateur IPv4 seulement et découpage à tailles égales.
-
-Vérifié : `flutter analyze` sans erreur, 10 tests réussis, compilation Kotlin/Android réussie. La compilation Windows et l'APK complet n'ont pas pu être produits dans mon environnement (Linux sans MSVC, 1 Go de RAM).
+الحدود: جدول ARP ممنوع على أندرويد منذ أندرويد 10 (تظهر رسالة توضيحية)، بعض أجهزة أندرويد تمنع ICMP، اسم الشبكة يحتاج صلاحية الموقع، فحص المنافذ TCP فقط على /24 واحدة، وقياس السرعة للتنزيل فقط.
